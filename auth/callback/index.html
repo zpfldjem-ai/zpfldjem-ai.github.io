@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>테슬라 인증 완료</title>
+  <style>
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; background: #f5f6f8; color: #1d1d1f; }
+    main { max-width: 520px; margin: 0 auto; padding: 48px 20px; }
+    .card { background: #fff; border-radius: 16px; padding: 28px 22px; box-shadow: 0 2px 12px rgba(0,0,0,.06); }
+    h1 { font-size: 20px; margin: 0 0 12px; }
+    p { font-size: 16px; line-height: 1.6; margin: 0 0 20px; }
+    .label { font-size: 13px; color: #6e6e73; margin-bottom: 6px; }
+    code { display: block; word-break: break-all; font-size: 15px; background: #f0f1f3; border-radius: 10px; padding: 14px; margin-bottom: 16px; }
+    button { width: 100%; font-size: 16px; padding: 14px; border: 0; border-radius: 10px; background: #1d1d1f; color: #fff; cursor: pointer; }
+    button:disabled { background: #b0b0b5; cursor: default; }
+    .state { font-size: 13px; color: #6e6e73; margin-top: 16px; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="card">
+      <h1 id="title">테슬라 인증</h1>
+      <p id="message">인증 코드를 확인하고 있어요.</p>
+      <div id="codeBox" hidden>
+        <div class="label">인증 코드</div>
+        <code id="code"></code>
+        <button id="copy" type="button">코드 복사</button>
+      </div>
+      <div class="state" id="state" hidden></div>
+    </div>
+  </main>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var code = params.get("code");
+      var state = params.get("state");
+      var error = params.get("error");
+      var title = document.getElementById("title");
+      var message = document.getElementById("message");
+      if (code) {
+        title.textContent = "인증이 완료되었습니다";
+        message.textContent = "인증이 완료되었습니다. 아래 코드를 자비스에게 보내 주세요.";
+        document.getElementById("code").textContent = code;
+        document.getElementById("codeBox").hidden = false;
+        if (state) {
+          var s = document.getElementById("state");
+          s.textContent = "state: " + state;
+          s.hidden = false;
+        }
+        var btn = document.getElementById("copy");
+        btn.addEventListener("click", function () {
+          function done() { btn.textContent = "복사했어요"; }
+          function fallback() {
+            var ta = document.createElement("textarea");
+            ta.value = code;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); done(); } catch (e) { btn.textContent = "코드를 길게 눌러 복사해 주세요"; }
+            document.body.removeChild(ta);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code).then(done, fallback);
+          } else {
+            fallback();
+          }
+        });
+      } else {
+        title.textContent = "인증 코드가 없습니다";
+        message.textContent = error
+          ? "인증이 완료되지 않았습니다. (" + error + ")"
+          : "주소에 인증 코드가 없습니다. 인증 링크에서 다시 진행해 주세요.";
+      }
+    })();
+  </script>
+</body>
+</html>
